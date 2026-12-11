@@ -30,6 +30,9 @@ function App() {
   const [notice, setNotice] = useState('')
   const [email, setEmail] = useState('')
   const [subscribed, setSubscribed] = useState(false)
+  const [authMode, setAuthMode] = useState('choose')
+  const [authRole, setAuthRole] = useState('Buyer')
+  const [authNotice, setAuthNotice] = useState('')
 
   const visibleProducts = useMemo(() => products.filter(p =>
     (category === 'All' || p.category === category) &&
@@ -132,7 +135,38 @@ function App() {
       <footer className="footer"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#"><span>T BAY</span><small>MARKET PLACE</small></a><p>Your world. Your marketplace. A global destination for distinctive finds, trusted sellers and considered discovery.</p></div><div><h4>DISCOVER</h4><a href="#collections">Collections</a><a href="#discover">Featured finds</a><a href="#our-standard">Our standard</a></div><div><h4>PARTNER WITH US</h4><a href="#sell">Sell on T BAY</a><a href="#sell">Seller opportunities</a><a href="mailto:partnerships@tbaymarketplace.com">Partnerships</a></div><div><h4>WE ARE HERE</h4><a href="mailto:hello@tbaymarketplace.com">Contact</a><a href="#our-standard">Our promise</a><a href="#">Back to top ↑</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} T BAY MARKET PLACE. ALL RIGHTS RESERVED.</span><span>BUILT FOR DISCOVERY. MADE FOR POSSIBILITY.</span></div></footer>
     </> : <Dashboard role={dashboard} onBack={()=>setDashboard('Storefront')} />}
 
-    {accountOpen && <div className="modal-backdrop" onClick={()=>setAccountOpen(false)}><div className="account-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setAccountOpen(false)}><X/></button><div className="kicker">WELCOME TO T BAY</div><h2>Choose your space.</h2><p>Explore the marketplace experience. Account access and secure registration will be activated when authentication is connected.</p><div className="role-options"><button onClick={()=>{setDashboard('Buyer');setAccountOpen(false)}}><UserRound/><span><b>Buyer space</b><small>Orders, saved items and profile</small></span><ChevronRight/></button><button onClick={()=>{setDashboard('Seller');setAccountOpen(false)}}><Store/><span><b>Seller workspace</b><small>Products, orders and store profile</small></span><ChevronRight/></button><button onClick={()=>{setDashboard('Admin');setAccountOpen(false)}}><LayoutDashboard/><span><b>Admin preview</b><small>Marketplace operations overview</small></span><ChevronRight/></button></div><small className="modal-footnote">Admin preview is for interface demonstration only. Production access controls are not connected yet.</small></div></div>}
+    {accountOpen && <div className="modal-backdrop" onClick={()=>setAccountOpen(false)}>
+      <div className="account-modal account-modal-updated" onClick={e=>e.stopPropagation()}>
+        <button className="modal-close" onClick={()=>{setAccountOpen(false);setAuthMode('choose');setAuthNotice('')}} aria-label="Close account window"><X/></button>
+        <div className="kicker">WELCOME TO T BAY</div>
+        {authMode === 'choose' ? <>
+          <h2>Your place in T BAY.</h2>
+          <p>Choose how you would like to experience our marketplace.</p>
+          <div className="role-options">
+            <button onClick={()=>{setAuthRole('Buyer');setAuthMode('signup');setAuthNotice('')}}><UserRound/><span><b>Create a buyer account</b><small>Shop, save favourites and track orders</small></span><ChevronRight/></button>
+            <button onClick={()=>{setAuthRole('Seller');setAuthMode('signup');setAuthNotice('')}}><Store/><span><b>Register as a seller</b><small>Introduce your business and products</small></span><ChevronRight/></button>
+          </div>
+          <div className="auth-switch">Already have an account? <button onClick={()=>{setAuthRole('Buyer');setAuthMode('login');setAuthNotice('')}}>Sign in</button></div>
+          <button className="admin-preview-link" onClick={()=>{setDashboard('Admin');setAccountOpen(false)}}>Open administrator interface preview</button>
+          <small className="modal-footnote">Account creation and administrator permissions will be activated after secure backend integration.</small>
+        </> : <>
+          <button className="auth-back" onClick={()=>{setAuthMode('choose');setAuthNotice('')}}>← Back to account options</button>
+          <h2>{authMode === 'login' ? 'Welcome back.' : authRole === 'Seller' ? 'Start your store.' : 'Create your account.'}</h2>
+          <p>{authMode === 'login' ? 'Sign in to continue to your T BAY account.' : authRole === 'Seller' ? 'Tell us a little about yourself and your business.' : 'Join T BAY and make every discovery count.'}</p>
+          <form className="auth-form" onSubmit={e=>{e.preventDefault();setAuthNotice('This is the account interface preview. Secure registration and sign-in will work after the database and authentication service are connected.')}}>
+            {authMode === 'signup' && <label>Full name<input required type="text" placeholder="Your full name" autoComplete="name"/></label>}
+            {authMode === 'signup' && authRole === 'Seller' && <label>Business / store name<input required type="text" placeholder="Your store name" autoComplete="organization"/></label>}
+            <label>Email address<input required type="email" placeholder="you@example.com" autoComplete="email"/></label>
+            <label>Password<input required type="password" minLength="8" placeholder="At least 8 characters" autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}/></label>
+            {authMode === 'signup' && <label className="auth-check"><input type="checkbox" required/> <span>I agree to the T BAY terms and privacy policy.</span></label>}
+            <button className="button gold-button auth-submit" type="submit">{authMode === 'login' ? 'SIGN IN' : authRole === 'Seller' ? 'SUBMIT SELLER REGISTRATION' : 'CREATE BUYER ACCOUNT'} <ArrowRight size={15}/></button>
+          </form>
+          {authNotice && <div className="auth-notice" role="status">{authNotice}</div>}
+          <div className="auth-switch">{authMode === 'login' ? 'New to T BAY?' : 'Already registered?'} <button onClick={()=>{setAuthMode(authMode === 'login' ? 'signup' : 'login');setAuthNotice('')}}>{authMode === 'login' ? 'Create an account' : 'Sign in'}</button></div>
+          {authMode === 'signup' && <button className="auth-role-change" onClick={()=>setAuthRole(authRole === 'Seller' ? 'Buyer' : 'Seller')}>Switch to {authRole === 'Seller' ? 'buyer' : 'seller'} registration</button>}
+        </>}
+      </div>
+    </div>}
 
     <div className={`cart-backdrop ${cartOpen?'visible':''}`} onClick={()=>setCartOpen(false)} />
     <aside className={`cart-drawer ${cartOpen?'open':''}`}><div className="drawer-heading"><div><div className="kicker">YOUR SELECTION</div><h2>Shopping bag <span>({count})</span></h2></div><button className="icon-button dark-icon" onClick={()=>setCartOpen(false)}><X/></button></div>
